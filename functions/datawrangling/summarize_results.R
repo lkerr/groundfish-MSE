@@ -255,13 +255,12 @@ if(nfleet ==2){
                  paa = mutate(paalist_full, date_stamp = stamp, .before = everything()), 
             naa = mutate(full_naa, date_stamp = stamp, .before = everything())),
             
-                           file = paste0(dir, "res_for_plots.rds"))
+                           file = paste0(dir, "res_for_plots_", stamp, ".rds"))
     }else{
   saveRDS(list(om = mutate(om.df, date_stamp = stamp, .before = everything()),
                em = mutate(em, date_stamp = stamp, .before = everything()), 
                hcr = mutate(hcr.df, date_stamp = stamp, .before = everything())), 
-          file = paste0(dir, "res_for_plots.rds"))
-  }
+          file = paste0(dir, "res_for_plots_", stamp, ".rds"))}
 
 }
 
