@@ -19,9 +19,6 @@ patterns <- c("res_for_plots_", "_[^_]*$") # patterns to remove ("_[^_]*$" is th
 tag <- str_remove_all(file_names[1], paste(patterns, collapse = "|"))
 
 # create a new output directory one level outside of the github repository
-
-##### This directory managmenent is not working!!!!!!! 
-# collated results get saved, but inside multiple nested directories in the original results directory
 path <- getwd() %>% str_remove("groundfish-MSE.*") 
 outdir <- if_else(str_ends(path, "/"), path, str_c(path, "/")) %>%
   str_c("results_", tag)
