@@ -101,7 +101,22 @@ get_WHAM <- function(stock,...){
       wham_dat_file[[1]]$dat$prop_rel_mats[[1]] <- matrix(0, nrow = N_rows, ncol = page)
       wham_dat_file[[1]]$dat$index_sel_end_age<-nage
      
-      wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), get_dwindow(obs_sumIN, styear, endyear), rep(oe_sumIN, N_rows), get_dwindow(obs_paaIN, styear, endyear), rep(oe_paaIN, N_rows)) #year, value, CV, by-age, sample size
+      ##### Index uncertainty settings and index data matrix
+      # Uncertainty settings
+      if(mproc[m,'IndexOEMis'] == 'TRUE'){
+        IDX_assumed_cv <- oe_sumIN_EM
+        IDX_assumed_Neff <- oe_paaIN_EM
+      }
+      else if(mproc[m,'IndexOEMis'] == 'FALSE'){
+        IDX_assumed_cv <- oe_sumIN
+        IDX_assumed_Neff <- oe_paaIN}
+      
+      wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), 
+                                                    get_dwindow(obs_sumIN, styear, endyear), 
+                                                    rep(IDX_assumed_cv, N_rows), 
+                                                    get_dwindow(obs_paaIN, styear, endyear), 
+                                                    rep(IDX_assumed_Neff, N_rows)) #year, value, CV, by-age, sample size
+      
       
       # testing
       #wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), get_dwindow(obs_sumIN, styear, endyear), rep(oe_sumIN, N_rows), get_dwindow(obs_paaIN, styear, endyear), rep(80, N_rows)) #year, value, CV, by-age, sample size
@@ -181,7 +196,7 @@ get_WHAM <- function(stock,...){
     if (stock$stockName %in% c('codWGOM', "haddockGOM")){
       # Fix starting NAA at initial values (OM values)
       
-      input$map$log_N1 <- as.factor(matrix(data=rep(NA,9),nrow=1,ncol=9))
+       input$map$log_N1 <- as.factor(matrix(data=rep(NA,9),nrow=1,ncol=9))
       
     }
     }
@@ -196,18 +211,18 @@ get_WHAM <- function(stock,...){
     
     
     # Check if bad parameters were flagges
-    #badpar <- "badpar" %in% names(whamEst)
+    badpar <- "badpar" %in% names(whamEst)
     
     # Convergence check for wham
     check <- check_convergence(whamEst, ret=TRUE) # May want to suppress printing to screen using sink()
     whamConverge <- ifelse((check$na_sdrep == FALSE & check$is_sdrep == TRUE & check$convergence == 0), TRUE, FALSE) # If no NAs in sdrep, hessian invertible and model thinks it is converged (small gradient) then model converged
     
     # set flags for file name
-    #con_flag <- ifelse(whamConverge, "Converged", "Failed")
-    #bad_flag <- ifelse(badpar, "BadPars", "NoBadPars")
+    con_flag <- ifelse(whamConverge, "Converged", "Failed")
+    bad_flag <- ifelse(badpar, "BadPars", "NoBadPars")
     
     #save results from wham
-    #saveRDS(whamEst, file = paste(ResultDirectory, "/WHAM_", stockName,'_', r, '_', y, "_", con_flag, "_", bad_flag, '.rdat', sep = '')) #??? probably don't want to save this, save a subset of results 
+    saveRDS(whamEst, file = paste(ResultDirectory, "/WHAM_", stockName,'_', r, '_', y, "_", con_flag, "_", bad_flag, '.rdat', sep = '')) #??? probably don't want to save this, save a subset of results 
     
     #if(y == fmyearIdx){plot_wham_output(whamEst, dir.main = paste(getwd(),ResultDirectory, sep = "/"))}
     

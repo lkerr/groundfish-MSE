@@ -68,7 +68,7 @@ R_typ <- 'BH'
 # g parameter is temperature effect placed on beta parameter in the denominator
 
 # Haddock GOM BH w/o temp. Sigma from model is 1.25
-Rpar<-c(a = 341.3797, b = 0.00002522813, f = 0, g = 0)
+# Rpar<-c(a = 341.3797, b = 0.00002522813, f = 0, g = 0)
 
 # Haddock GOM BH with temp (r increases w/ temp). Sigma from model is 1.14
 Rpar<-c(a = 562.6789, b = 0.00009613923, f = 0.668772, g = 0) #### THESE ARE W/ TEMP IN Numerator
@@ -125,18 +125,19 @@ oe_paaCN_typ <- 'multinomial'
 
 
 ##########
-oe_sumIN <- 0.43 # from GOM haddock 2024 management track dat file. Mean of all CVs for Spring BTS. Fall is 0.40
-oe_sumIN <- 0.33 # from GOM haddock 2024 management track dat file. Mean of 10 most recent CVs for Spring BTS. Fall is 0.36
+# oe_sumIN <- 0.43 # from GOM haddock 2024 management track dat file. Mean of all CVs for Spring BTS. Fall is 0.40
+# oe_sumIN <- 0.33 # from GOM haddock 2024 management track dat file. Mean of 10 most recent CVs for Spring BTS. Fall is 0.36
+oe_sumIN <- 0.3 # from GOM haddock 2024 management track dat file. Seasonally stratified mean of 10 most recent CVs for Spring and Fall BTS (0.32), rounded
 oe_sumIN_typ <- 'lognorm'
 
-oe_paaIN <- 80 # from GOM haddock 2024 management track dat file. Most recent 20 or so years use 25 for spring, and 12 for fall
+oe_paaIN <- 50 # Assumed. Increased from GOM haddock 2024 management track dat file, which uses 25 for spring, and 12 for fall over the last 20 years
 oe_paaIN_typ <- 'multinomial'
 
 oe_effort <- 0.01  #### DID NOT CHANGE
 oe_effort_typ <- 'lognorm'
 
 # process error levels  ###################################  !!!!!!!!!!!!!!
-pe_R <- 1 # cannot be zero # 0.5 for Beverton Holt # DID NOT CHANGE THIS, SHOULD BE INFORMED BY SR MODEL ESTIMATION
+pe_R <- 0.8 # cannot be zero # 50% of lognormal CV estimated around temp informed BH (1.63), rounded.
 pe_RSA<- 1 # recruitment process error assumed in the stock assessment. Recruitment CV from 2024 GOM haddock management track dat file.
 pe_IA <- 0.18 #### DID NOT CHANGE. DON'T KNOW WHERE THIS VALUE IS FROM
 

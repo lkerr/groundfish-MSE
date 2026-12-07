@@ -123,7 +123,7 @@ caaInScalar <- 1 # HAVENT CHANGED
 oe_sumCW <- 0.05
 oe_sumCW_typ <- 'lognorm'
 
-oe_paaCN <- 120
+oe_paaCN <- 150
 oe_paaCN_typ <- 'multinomial'
 
 
@@ -136,15 +136,23 @@ oe_paaCN_EM <- 80
 oe_sumIN <- 0.25
 oe_sumIN_typ <- 'lognorm'
 
-oe_paaIN <- 80 #15 or 60 across surveys?
+oe_paaIN <- 150 # Assumed. Increased from WGOM cod 2024 management track dat file, which uses 15 for all years of NEFSC BTS (spring and fall)
  
 oe_paaIN_typ <- 'multinomial'
 
 oe_effort <- 0.01
 oe_effort_typ <- 'lognorm'
 
+
+
+### observation levels for the EM, used in get_WHAM if mproc IndexOEMis == TRUE, if FALSE oe_sumIN and oe_paaIN are used
+oe_sumIN_EM <- 0.4
+oe_paaIN_EM <- 150
+
+
+
 # process error levels  ###################################  !!!!!!!!!!!!!!
-pe_R <- 0.25 # cannot be zero # 0.68 is the sigma from lognormal BH w/du Pontavice BT anomaly on Beta
+pe_R <- 0.4 # cannot be zero # 50% of lognormal CV estimated around temp informed BH (0.77), rounded.
 pe_RSA<- 0.50 #recruitment process error assumed in the stock assessment
 pe_IA <- 0.18
 
