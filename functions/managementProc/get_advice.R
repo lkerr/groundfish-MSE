@@ -157,13 +157,17 @@ get_advice <- function(stock){
       tempStock$catchproj <- gnF$catchproj
       tempStock$CatchProjEM[y] <- gnF$CatchProjEM
       tempStock$FTrueTarget[y] <- gnF$FTrue
-      
 
-      
-      tempStock$F_projected[(y-1) + seq_along(gnF$f_proj)] <- gnF$f_proj
-      tempStock$ABC[(y-1) + seq_along(gnF$abc_proj)] <- gnF$abc_proj
-      tempStock$OFL[(y-1) + seq_along(gnF$ofl_proj)] <- gnF$ofl_proj
-      
+
+      ### Write ABC, OFL, and F_projected into the saving containers
+      if(y>=1 && y<= length(tempStock$ABC) && length(gnF$abc_proj > 0)){
+      y.replace <- y:min(length(tempStock$ABC), y + length(gnF$abc_proj) - 1)
+    
+      tempStock$ABC[y.replace] <- gnF$abc_proj[seq_along(y.replace)]
+      tempStock$OFL[y.replace] <- gnF$ofl_proj[seq_along(y.replace)]
+      tempStock$F_projected[y.replace] <- gnF$f_proj[seq_along(y.replace)]
+      }
+
       
       
       tempStock$hcr[[r]][[y]] <- gnF$RiskPolicy %>% 
