@@ -107,6 +107,116 @@ summarize_results <- function(omvalGlobal, whamGlobal, hcr, stamp, dir){
   em <- left_join(traj_wide, single_wide, by = c("rep", "year_i_assessment")) %>%
     rowwise() %>% mutate(ssb_ratio = SSB/SSBMSY, f_ratio = F/FMSY, .before = "SSB")
   
+  ############## Add estimated selectivity
+  sels <- c("fleetSelAA", "IndSelAA")
+  
+  sellist_full <- list()
+  
+  for(t in sels){
+    ls <- whamGlobal[[s]][[t]]
+    reps <- 1:length(ls)
+    
+    rep_list <- list()
+    for(r in reps){
+      yi <- length(ls[[r]])
+      names(ls[[r]]) <- paste0("year", 1:yi)
+      
+      sellist1 <- list()
+      
+      for(f in 1:yi){
+        
+        if(!is.null(ls[[r]][[f]]) && length(ls[[r]][[f]]) > 0){
+          
+          df <- data.frame(ls[[r]][f])
+          df$yri <- str_split_i(colnames(df), "\\.", 1)[1]
+          names(df) <- c( paste0("Age",rep(1:(dim(df)[2]-1))), "year_i_assessement")
+          sellist1[[f]] <- df
+        }
+        
+      }
+      stacked_df <- do.call(rbind, sellist1)
+      stacked_df$rep <- paste0("rep",r)
+      
+      rep_list[[r]] <- stacked_df 
+    }
+    final_stacked_df <- do.call(rbind, rep_list)
+    final_stacked_df$sel_typ <- t
+    
+    sellist_full[[t]] <- final_stacked_df 
+    
+  }
+  
+  full_sel <- do.call(rbind, sellist_full)
+  
+  
+  ########## Add Proportions-At-Age
+  ### add paa 
+  paa <- omvalGlobal[[s]]%>%keep_at(\(name) str_detect(name, "paa"))
+  paa_names <- names(paa)
+  
+  paalist_full <- list()
+  
+  for(p in paa_names){
+    ls <- omvalGlobal[[s]][[p]]
+    reps <- 1:dim(ls)[1]
+    
+    rep_list <- list()
+    
+    for(r in reps){
+      pf <- as.data.frame(ls[r,,,]) %>%
+        rownames_to_column( var = "Year") %>%
+        mutate(Year = str_remove_all(Year, "\\D"),
+               rep = r)
+      
+      rep_list[[r]] <- pf
+      
+    }
+    
+    stacked_df <- do.call(rbind, rep_list)
+    stacked_df$paa_type <- p
+    paalist_full[[p]] <- stacked_df
+  }
+  
+  paalist_full <- do.call(rbind, paalist_full)
+  
+  
+  ########## Add NAA deviations
+  
+  ls <- whamGlobal[[s]]$NAAdevs
+  reps <- 1:length(ls)
+  
+  rep_list <- list()
+  
+  
+  for(r in reps){
+    yi <- length(ls[[r]])
+    names(ls[[r]]) <- paste0("year", 1:yi)
+    
+    naalist1 <- list()
+    
+    for(f in 1:yi){
+      
+      if(!is.null(ls[[r]][[f]]) && length(ls[[r]][[f]]) > 0){
+        
+        naa_temp <- expand.grid(year = 1:dim(ls[[r]][[f]])[3],
+                                age = 1:dim(ls[[r]][[f]])[4])
+        naa_temp$re <- as.vector(ls[[r]][[f]][1,1,,])
+        naa_temp$yri = f
+        
+        
+        naalist1[[f]] <- naa_temp
+      }
+      
+    }
+    stacked_df <- do.call(rbind, naalist1)
+    stacked_df$rep <- paste0("rep",r)
+    
+    rep_list[[r]] <- stacked_df 
+  }
+  full_naa <- do.call(rbind, rep_list)
+  
+  
+  
   ################################# Risk Policy
   
   hcr1 <- hcr$hcr
@@ -122,7 +232,11 @@ summarize_results <- function(omvalGlobal, whamGlobal, hcr, stamp, dir){
   ################################ Save restructured results
   saveRDS(list(om = mutate(om.df, date_stamp = stamp, .before = everything()),
                em = mutate(em, date_stamp = stamp, .before = everything()), 
-               hcr = mutate(hcr.df, date_stamp = stamp, .before = everything())), 
+               hcr = mutate(hcr.df, date_stamp = stamp, .before = everything()),
+               sel = mutate(full_sel, date_stamp = stamp, .before = everything()),
+               paa = mutate(paalist_full, date_stamp = stamp, .before = everything()),
+               naa = mutate(full_naa, date_stamp = stamp, .before = everything())
+               ),
           file = paste0(dir, "res_for_plots_", stamp, ".rds"))
 
 }
