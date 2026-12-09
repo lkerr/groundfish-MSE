@@ -6,8 +6,8 @@
 #SBATCH --mail-user=john.brothers@maine.edu   # Where to send mail
 #SBATCH --ntasks=1                    # Run a single task
 #SBATCH --cpus-per-task=1             # Run with 1 threads
-#SBATCH --mem=10gb                    # Job memory request
-#SBATCH --time=1:00:00               # Time limit hrs:min:sec
+#SBATCH --mem=3gb                    # Job memory request
+#SBATCH --time=0:30:00               # Time limit hrs:min:sec
 #SBATCH --output=collate_%j.log          # Standard output and error log
 #SBATCH --export=ALL
 
