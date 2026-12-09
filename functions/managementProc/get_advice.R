@@ -159,16 +159,22 @@ get_advice <- function(stock){
       tempStock$FTrueTarget[y] <- gnF$FTrue
 
 
-      ### Write ABC, OFL, and F_projected into the saving containers
+      ### Write ABC, OFL, F_projected, some other settings used to get advice into the saving containers
       if(y>=1 && y<= length(tempStock$ABC) && length(gnF$abc_proj > 0)){
       y.replace <- y:min(length(tempStock$ABC), y + length(gnF$abc_proj) - 1)
     
       tempStock$ABC[y.replace] <- gnF$abc_proj[seq_along(y.replace)]
       tempStock$OFL[y.replace] <- gnF$ofl_proj[seq_along(y.replace)]
       tempStock$F_projected[y.replace] <- gnF$f_proj[seq_along(y.replace)]
+      
+      tempStock$pstar_applied[y.replace] <- gnF$pstar_applied[seq_along(y.replace)]
+      tempStock$cv_applied[y.replace] <- gnF$cv_applied[seq_along(y.replace)]
+      tempStock$fratio_applied_EM[y.replace] <- gnF$fratio_applied_EM[seq_along(y.replace)]
+      
+      tempStock$risk_policy_z[y.replace] <- gnF$risk_policy_z[seq_along(y.replace)]
+      tempStock$risk_policy_rec_prob[y.replace] <- gnF$risk_policy_rec_prob[seq_along(y.replace)]
       }
 
-      
       
       tempStock$hcr[[r]][[y]] <- gnF$RiskPolicy %>% 
         mutate(rep = r, year_i = y, .before=everything())

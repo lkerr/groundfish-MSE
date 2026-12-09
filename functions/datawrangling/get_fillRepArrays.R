@@ -30,6 +30,9 @@ get_fillRepArrays <- function(stock){
     omval$F_projected[r,m,] <- F_projected
     omval$ABC[r,m,] <- ABC
     omval$OFL[r,m,] <- OFL
+    omval$pstar_applied[r,m,] <- pstar_applied
+    omval$cv_applied[r,m,] <- cv_applied
+    omval$fratio_applied_EM[r,m,] <- fratio_applied_EM
     
     omval$ACL[r,m,] <- ACL #AEW
     omval$OFgStatus[r,m,] <- OFgStatus #AEW

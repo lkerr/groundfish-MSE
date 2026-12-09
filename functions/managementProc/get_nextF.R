@@ -220,7 +220,7 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
           padding <- parmgt$AssessFreq
           offset <- ifelse(mproc[m,'Lag'] == 'TRUE', 1, 0)
           
-          abc_proj <- ofl_proj <- rep(NA, padding)
+          abc_proj <- ofl_proj <- pstar_applied <- cv_applied <- rep(NA, padding)
           
           nyr_proj <- padding + offset
           fmsy_proj <- stockEnv$res$FMSY
@@ -261,10 +261,13 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
             
             ### get ABC
             if(tolower(parmgt$HCR) == 'pstar'){
-              P<-calc_pstar(relB = tail(parpop$SSBhat,1)/BThresh, parmgt = parmgt, rp = rp)
-              CV<-parmgt$PSTAR_CV     # do this here so that we can inflate based on year since assessment or use wham estimated CV
+              P_p <- calc_pstar(relB = tail(parpop$SSBhat,1)/BThresh, parmgt = parmgt, rp = rp)
+              CV_p <- parmgt$PSTAR_CV     # do this here so that we can inflate based on year since assessment or use wham estimated CV
               
-              abc_p<-calc_ABC(ofl_p,P,CV)
+              abc_p<-calc_ABC(ofl_p,P_p,CV_p)
+              
+              pstar_applied[p-offset] <- P_p
+              cv_applied[p-offset] <- CV_p
             } else{
               
               ## if not using P*, then run a new projection at target F
@@ -293,17 +296,20 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
             mod.abc <- project_wham(stockEnv$whamEst, proj.opts = proj.opts_p)
             f_proj <- exp(mod.abc$rep$log_F_tot) %>% tail(padding)}
             
-            # Save OFL and ABC.
+            # Save OFL, ABC, pstar, CV.
             ofl_proj[p-offset] <- ofl_p
             abc_proj[p-offset] <- abc_p
+
 
           } # End of iterative wham projections
           
           
           catchproj <- abc_proj # set catchproj, which is used in subsequent code
+          fratio_applied_EM <- f_proj/fmsy_proj
           
-          
-          
+
+          risk_policy_z <- rep(rp %>% pull(z), length(f_proj))
+          risk_policy_rec_prob <- rep(rp %>% pull(rec_prob), length(f_proj))
           
       
           
@@ -472,10 +478,15 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
       catchprog_pad <- (y-fmyearIdx) %% as.numeric(tolower(parmgt$AssessFreq)) 
       catchproj <- stockEnv$catchproj # need to resave catch proj for the out function to work (overwrites same values)
         
+      # Reload some things that get are generated during the projection code, but re-saved evertime this function is run for BRPs
       f_proj <- stockEnv$F_projected[y]
       abc_proj <- stockEnv$ABC[y]
       ofl_proj <- stockEnv$OFL[y]
-      
+      pstar_applied <- stockEnv$pstar_applied[y]
+      cv_applied <- stockEnv$cv_applied[y]
+      fratio_applied_EM <- stockEnv$fratio_applied_EM[y]
+      risk_policy_z <- stockEnv$risk_policy_z[y]
+      risk_policy_rec_prob <- stockEnv$risk_policy_rec_prob[y]
 
       # need these objects for the out object, but they aren't used in off-assessment years so fill with NA
       #f_proj <- abc_proj <- ofl_proj <- NA
@@ -501,13 +512,15 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
                 ThresholdRPs = c(FThresh, BThresh), OFdStatus = overfished,
                 OFgStatus = overfishing, catchproj=catchproj, 
                 f_proj = f_proj, abc_proj = abc_proj, ofl_proj = ofl_proj,
-                CatchProjEM = CatchProjEM, FTrue=FTrue,
+                pstar_applied = pstar_applied, cv_applied = cv_applied, 
+                fratio_applied_EM = fratio_applied_EM, CatchProjEM = CatchProjEM, FTrue=FTrue,
+                risk_policy_z = risk_policy_z, risk_policy_rec_prob = risk_policy_rec_prob,
                 RiskPolicy = rp %>% mutate(hcr = tolower(parmgt$HCR),
                                            .before = everything()) %>%
                   mutate(F_Target = F_Target, F_MSY = stockEnv$res$FMSY,
                          ABC_y1 = catchproj[1], ABC_y2 = catchproj[2])
                 ) #AEW
-    
+
 
     
   #Plan B Approach

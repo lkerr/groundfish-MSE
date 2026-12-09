@@ -69,6 +69,10 @@ get_containers <- function(stockPar){
     ABC = yx0,
     OFL = yx0,
     
+    pstar_applied = yx0,
+    cv_applied = yx0,
+    fratio_applied_EM = yx0,
+    
     ACL = yx0,
     R = yx0,
     Rhat = yx0,
@@ -163,6 +167,10 @@ get_containers <- function(stockPar){
       F_projected = save_vector_ann,
       ABC = save_vector_ann,
       OFL = save_vector_ann,
+      
+      pstar_applied = save_vector_ann,
+      cv_applied = save_vector_ann,
+      fratio_applied_EM = save_vector_ann,
       
       ACL = save_vector_ann,
       econCW= save_vector_ann, 
