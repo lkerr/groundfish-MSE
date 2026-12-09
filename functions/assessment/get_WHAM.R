@@ -229,6 +229,15 @@ get_WHAM <- function(stock,...){
     # Calculate Mohn's rho values
     MohnsRho<-NA
     MohnsRho <- try(mohns_rho(whamEst))
+    
+    
+    ####### Calculate CV timeseries for SSB
+    m_est <- as.list(whamEst$sdrep, what = "Est", report = TRUE)
+    m_sd <- as.list(whamEst$sdrep, what = "Std", report = TRUE)
+    m_ssb <- calc.uncertainty(log.est = m_est$log_SSB_all, log.se = m_sd$log_SSB_all) %>%
+      mutate(year = whamEst$years_full, .before = everything())
+    
+    ssb_cv <- m_ssb %>% pull(CV)
  
     # Store WHAM results in final MSE output (indexed by stock i, rep r, and year y)
     wham_storage$SSB[[r]][[y]] <- whamEst$rep$SSB 
@@ -239,10 +248,20 @@ get_WHAM <- function(stock,...){
     wham_storage$SSBMSY[[r]][[y]] <- exp(whamEst$rep$log_SSB_FXSPR_static)[1]
     wham_storage$MSY[[r]][[y]] <- exp(whamEst$rep$log_Y_FXSPR_static)[1]
     wham_storage$SelAA[[r]][[y]] <- whamEst$rep$selAA
+    
+    wham_storage$fleetSelAA[[r]][[y]] <- whamEst$rep$selAA[[1]]
+    wham_storage$IndSelAA[[r]][[y]] <- whamEst$rep$selAA[[2]]
+    wham_storage$NAAdevs[[r]][[y]] <- whamEst$rep$NAA_devs
+    
+    
     wham_storage$checkConvergence[[r]][[y]] <- whamConverge
+    wham_storage$checkBadParams[[r]][[y]] <- badpar
     wham_storage$MohnsRho_SSB[[r]][[y]] <- MohnsRho$SSB
     wham_storage$MohnsRho_F[[r]][[y]] <- MohnsRho$Fbar
     wham_storage$MohnsRho_N[[r]][[y]] <- MohnsRho$naa[1,,]
+    
+    wham_storage$SSBcv[[r]][[y]] <- ssb_cv
+    
     wham_storage$pars_q[[r]][[y]] <- tail(whamEst$rep$q, n=1) # Save only final q estimate, may revise in future but only a single value can be retained or get_fillRepArrays throws an error!!!
 
     ### some things use different data structures in multi- or single-wham
@@ -258,14 +277,17 @@ get_WHAM <- function(stock,...){
         FMSY = exp(whamEst$rep$log_FXSPR_static),
         SSBMSY = exp(whamEst$rep$log_SSB_FXSPR_static)[1],
         waa.fleet= matrix(whamEst$input$data$waa[1,1,], nrow = 1), # First row of fleet WAA, !!! only works with a single fleet
-        sel.fleet= whamEst$rep$selAA[[1]],
+        sel.fleet= whamEst$rep$fleetSelAA,
+        sel.Index = whamEst$rep$IndSelAA,
         M=tail(whamEst$rep$MAA[1,,,1],1),  # assumes M is constant across ages and saves the most recent value
         maturity=tail(whamEst$input$data$mature[1,,],1), # Last row of maturity input, !!! only works if maturity constant over time
         R=whamEst$rep$NAA[1,,,1],
         SSB=whamEst$rep$SSB,
         J1N=tail(whamEst$rep$NAA[1,,,1:nage],1),
         F.report= exp(whamEst$rep$log_F_tot),
-        catch = whamEst$rep$pred_catch
+        catch = whamEst$rep$pred_catch,
+        NAA.devs = whamEst$rep$NAA_devs,
+        terminalCV = tail(ssb_cv)
         )}
     
     

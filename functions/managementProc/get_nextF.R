@@ -161,12 +161,23 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
     
     #Step in fishing mortality HCR
     else if(tolower(parmgt$HCR) == 'step'){
-      if (y==fmyearIdx & overfished== 1){F<-FrefRPvalue*0.6}
-      else if (y==fmyearIdx & overfished== 0){F<-FThresh}
-      else if (y>fmyearIdx & overfished== 1){F<-FrefRPvalue*0.6}
+      if (y==fmyearIdx & overfished== 1){
+        F<-FrefRPvalue*0.6
+        FTrue <- FrefTRPvalue*0.6}
+      else if (y==fmyearIdx & overfished== 0){
+        F<-FThresh
+        FTrue <- FrefScalar * FrefTRPvalue}
+      else if (y>fmyearIdx & overfished== 1){
+        F<-FrefRPvalue*0.6
+        FTrue <- FrefTRPvalue*0.6}
       else if (y>fmyearIdx & overfished== 0){
-        if(any(stockEnv$OFdStatus==1,na.rm=T)& tail(parpop$SSBhat,1)<BrefRPvalue){F<-FrefRPvalue*0.6}
-        else{F<-FThresh}}
+        if(any(stockEnv$OFdStatus==1,na.rm=T)& tail(parpop$SSBhat,1)<BrefRPvalue){
+          F<-FrefRPvalue*0.6
+          FTrue <- FrefTRPvalue*0.6}
+        else{
+          F<-FThresh
+          FTrue <- FrefScalar * FrefTRPvalue
+        }}
     }
     
     ##### Risk Policy
@@ -175,16 +186,22 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
     # Risk Policy integrated dynamic buffer
     if(tolower(parmgt$HCR) == 'rp_dynamic'){
       F <- stockEnv$res$FMSY * (rp %>% pull(prop_dynamic))
+      FTrue <- FrefTRPvalue * (rp %>% pull(prop_dynamic))
     }
     
     # Risk Policy integrated tiered approach
     if(tolower(parmgt$HCR) == 'rp_tiered'){
       F <- stockEnv$res$FMSY * (rp %>% pull(prop_tiered))
+      FTrue <- FrefTRPvalue * (rp %>% pull(prop_tiered))
     }
     
     
     #Use Fmsy for F in projections for P* HCR
-    if(tolower(parmgt$HCR) == 'pstar'){F<-FrefRPvalue}
+    if(tolower(parmgt$HCR) == 'pstar'){
+     F<-FrefRPvalue
+     FTrue <- FrefTRPvalue
+    }
+    
     
  F_Target <- F
     
@@ -194,25 +211,123 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
       if ((y-fmyearIdx) %% as.numeric(tolower(parmgt$AssessFreq)) == 0){
         
         # if using a wham model run projections from that
+        ###################### Iterative projections (out year OFL and ABC depends on catching ABC in previous years)
+        ###################### Bridge = observed catch, if there is a data lag
+        
+        
         if(parmgt$ASSESSCLASS == 'WHAM'){
+          
+          padding <- parmgt$AssessFreq
+          offset <- ifelse(mproc[m,'Lag'] == 'TRUE', 1, 0)
+          
+          abc_proj <- ofl_proj <- rep(NA, padding)
+          
+          nyr_proj <- padding + offset
+          fmsy_proj <- stockEnv$res$FMSY
+          
+          proj_F_opt <- rep(NA, nyr_proj)
+          proj <- rep(NA, nyr_proj)
+          
           if(mproc[m,'Lag'] == 'TRUE'){
-            # when there is a lag in the wham assessment
-            f_proj <- c(tail(stockEnv$res$F.report,1),F,F) # projected F: 1yr at last F, 2 yrs at target F
-            fmsy_proj<- c(tail(stockEnv$res$F.report,1),rep(stockEnv$res$FMSY,2))
-            catch_indices <- c(2,3)} else{ # yrs 2 and 3 are catch advice, yr1 is the bridge
+            proj[1] <- stockEnv$obs_sumCW[y-1]     # bridge catch = observed catch in the previous year
+            proj_F_opt[1] <- 5     # user-specified catch
+            
+            ## Below is code to use the true OM F for bridge assumption
+            # proj[1] <- stockEnv$F_full[y-1]     # bridge F = true OM F in the previous year
+            # proj_F_opt[1] <- 4     # user-specified F
+          }
+          
+          start_at <- match(NA, proj_F_opt) # find the first NA
+           
+
+          ##### Run iterative projections that start at Fmsy proxy to get the OFL, and then revise down to ABC so out years are accurate
+          for(p in start_at: nyr_proj){
+
+            proj_F_opt[p] <- 3 # use estimated F at % SPR (Fmsy proxy) unless final year
+            
+            # Set projection options to get ofl in year p
+            proj.opts_p <- list(n.yrs = p,
+                                proj_F_opt = proj_F_opt[1:p],
+                                proj_Fcatch = proj[1:p],
+                                # proj_R_opt = 3,     # Specify recruitment deviations at 5-year mean
+                                proj_NAA_opt = 2      # Specify NAA deviations at 5-year mean
+                                )
+            
+            # Project at Fmsy to get the OFL (preceding years are at bridge or ABC)
+            mod.ofl <- project_wham(stockEnv$whamEst, proj.opts = proj.opts_p)
+            
+            # Extract the projected catch as the OFL
+            ofl_p <- mod.ofl$rep$pred_catch %>% rowSums %>% tail(1)
+            
+            ### get ABC
+            if(tolower(parmgt$HCR) == 'pstar'){
+              P<-calc_pstar(relB = tail(parpop$SSBhat,1)/BThresh, parmgt = parmgt, rp = rp)
+              CV<-parmgt$PSTAR_CV     # do this here so that we can inflate based on year since assessment or use wham estimated CV
+              
+              abc_p<-calc_ABC(ofl_p,P,CV)
+            } else{
+              
+              ## if not using P*, then run a new projection at target F
+              # Revise projection options
+              proj.opts_pABC <- proj.opts_p
+              proj.opts_pABC$proj_F_opt[p] <- 4     # user-specified F
+              proj.opts_pABC$proj_Fcatch[p] <- F_Target     # Target F from Control Rule
+              
+              # project using target F in current year
+              mod.abc <- project_wham(stockEnv$whamEst, proj.opts = proj.opts_pABC)
+              
+              # Extract projected catch as ABC
+              abc_p <- mod.abc$rep$pred_catch %>% rowSums %>% tail(1)
+            } # end of ABC calculation
+
+
+            
+            # revise projection specifications so subsequent projection use this years ABC
+            proj[p] <- abc_p     # calculated ABC for the current year
+            proj_F_opt[p] <- 5   # user-specified catch
+              
+            # If final year, run one more wham projection to get the estimated F values at these ABCs
+            if(p == nyr_proj){
+            proj.opts_p$proj_Fcatch <- proj
+            proj.opts_p$proj_F_opt <- proj_F_opt  
+            mod.abc <- project_wham(stockEnv$whamEst, proj.opts = proj.opts_p)
+            f_proj <- exp(mod.abc$rep$log_F_tot) %>% tail(padding)}
+            
+            # Save OFL and ABC.
+            ofl_proj[p-offset] <- ofl_p
+            abc_proj[p-offset] <- abc_p
+
+          } # End of iterative wham projections
+          
+          
+          catchproj <- abc_proj # set catchproj, which is used in subsequent code
+          
+          
+          
+          
+      
+          
+  ###################### Old wham projection code
+            
+#            f_proj <- c(tail(stockEnv$res$F.report,1), rep(F, padding)) # projected F: 1yr at last F, remaining at target F
+#            fmsy_proj<- c(tail(stockEnv$res$F.report,1),rep(stockEnv$res$FMSY, padding))
+#            catch_indices <- c(2:padding+1)} else{ # yrs 2 and 3 are catch advice, yr1 is the bridge
               # when there is not a lag in the wham assessment
-              f_proj <- rep(F,3) # projected F: 3 yrs at target F, there is no bridge
-              fmsy_proj <- rep(stockEnv$res$FMSY, 3)
-              catch_indices <- c(1,2)} # yrs 1 and 2 are catch advice, yr3 is not used
+#              f_proj <- rep(F,padding+1) # projected F: 3 yrs at target F, there is no bridge
+#              fmsy_proj <- rep(stockEnv$res$FMSY, padding+1)
+#              catch_indices <- c(1:padding)} # yrs 1 and 2 are catch advice, yr3 is not used
           
           # project from the wham model and extract the appropriate years of predicted catch
-          pwham <-  project_wham(stockEnv$whamEst, proj.opts = list(proj.F = f_proj, proj_NAA_opt = 2))
-          catchproj <- tail(pwham$rep$pred_catch,3)[catch_indices]
-          poflwham <- project_wham(stockEnv$whamEst, proj.opts = list(proj.F = fmsy_proj, proj_NAA_opt = 2))
-          oflproj <- tail(poflwham$rep$pred_catch,3)[catch_indices]
-        }else{ 
+#          pwham <-  project_wham(stockEnv$whamEst, proj.opts = list(n.yrs = padding+1, proj.F = f_proj, proj_NAA_opt = 2))
+#          catchproj <- tail(pwham$rep$pred_catch,padding+1)[catch_indices]
+#          poflwham <- project_wham(stockEnv$whamEst, proj.opts = list(n.yrs = padding+1, proj.F = fmsy_proj, proj_NAA_opt = 2))
+#          oflproj <- tail(poflwham$rep$pred_catch,padding+1)[catch_indices]
+#        }else{ 
+          
+################################ End of WHAM projections 
           
       # if not using a wham model
+          if(!parmgt$ASSESSCLASS == 'WHAM'){
       parmgtproj<-parmgt
       parmgtproj$RFUN_NM<-"forecast"
       catchproj<-matrix(ncol=2,nrow=100)
@@ -228,7 +343,7 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
       if(stockEnv$waa_mis=='TRUE'){
         parpopproj$waa<-stock[[1]]$waa[1,]
       }
-      
+  
       #Projections differ if there is a lag or no lag in information to the assessment
       for (i in 1:100){
           if(mproc[m,'Lag'] == 'TRUE'){
@@ -258,22 +373,16 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
       #Get catch advice 
       catchproj<-c(median(catchproj[,1]),median(catchproj[,2]))
       
-      if(tolower(parmgt$HCR) == 'pstar'){oflproj <- catchproj} # set projected OFL
+      if(tolower(parmgt$HCR) == 'pstar'){ofl_proj <- catchproj} # set projected OFL
 
       
       
-      } # end of if wham else statement. all approaches should now have 2 yrs of projected catch
+      } # end of of non-wham projections
+          
+################################ all approaches should have projected catch
 
         
-
-#Determine catch advice for P* HCR
-      if(tolower(parmgt$HCR) == 'pstar'){
-        P<-calc_pstar(relB = tail(parpop$SSBhat,1)/BThresh, parmgt = parmgt, rp = rp)
-        CV<-parmgt$PSTAR_CV
-        catchproj[1]<-calc_ABC(oflproj[1],P,CV)
-        catchproj[2]<-calc_ABC(oflproj[2],P,CV)
-      }
-        
+# browser()
 
         
 ################################# Constraints on projected catch        
@@ -314,8 +423,8 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
       # Confirm expected catch is not higher than projected OFL
         # for wham models we have a projected OFL already
         if(parmgt$ASSESSCLASS == 'WHAM'){
-          ind <- which(catchproj>oflproj) # identify which year's catch are higher than the ofl
-          catchproj[ind]<- oflproj[ind] # replace them with that year's ofl
+          ind <- which(catchproj>ofl_proj) # identify which year's catch are higher than the ofl
+          catchproj[ind]<- ofl_proj[ind] # replace them with that year's ofl
         }else{
       # for non-wham assessments would need to run an ofl projection
       #Estimate F to make sure catch advice is not over the perceived OFL
@@ -343,23 +452,42 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
         }
       
 ######################################## Caclculate OM F values
-      
+
+          
       #Get F for the OM based on catch advice
       F <- get_F(x = catchproj[1],
                    Nv = stockEnv$J1N[y,], 
                    slxCv = stockEnv$slxC[y,], 
                    M = stockEnv$natM[y], 
                    waav = stockEnv$waa[y,])
-      }
+      
+      CatchProjEM <- catchproj[1]
+      
+      
+      }}
       
       #If it is on an 'off' year (assessment does not occur) use catch advice from the previous projections second year
       else{
-      F <- get_F(x = stockEnv$catchproj[2],
+
+      catchprog_pad <- (y-fmyearIdx) %% as.numeric(tolower(parmgt$AssessFreq)) 
+      catchproj <- stockEnv$catchproj # need to resave catch proj for the out function to work (overwrites same values)
+        
+      f_proj <- stockEnv$F_projected[y]
+      abc_proj <- stockEnv$ABC[y]
+      ofl_proj <- stockEnv$OFL[y]
+      
+
+      # need these objects for the out object, but they aren't used in off-assessment years so fill with NA
+      #f_proj <- abc_proj <- ofl_proj <- NA
+      
+      F <- get_F(x = stockEnv$catchproj[catchprog_pad+1],
                  Nv = stockEnv$J1N[y,], 
                  slxCv = stockEnv$slxC[y,], 
                  M = stockEnv$natM[y], 
                  waav = stockEnv$waa[y,])
-      catchproj<-stockEnv$catchproj
+
+      CatchProjEM <- catchproj[catchprog_pad + 1]
+      
       }
     }
 
@@ -371,7 +499,9 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
 
     out <- list(F = F, RPs = c(FrefRPvalue, BrefRPvalue,FrefTRPvalue, BrefTRPvalue), 
                 ThresholdRPs = c(FThresh, BThresh), OFdStatus = overfished,
-                OFgStatus = overfishing, catchproj=catchproj,
+                OFgStatus = overfishing, catchproj=catchproj, 
+                f_proj = f_proj, abc_proj = abc_proj, ofl_proj = ofl_proj,
+                CatchProjEM = CatchProjEM, FTrue=FTrue,
                 RiskPolicy = rp %>% mutate(hcr = tolower(parmgt$HCR),
                                            .before = everything()) %>%
                   mutate(F_Target = F_Target, F_MSY = stockEnv$res$FMSY,

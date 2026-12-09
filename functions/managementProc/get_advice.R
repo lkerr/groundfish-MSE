@@ -155,6 +155,16 @@ get_advice <- function(stock){
 
       tempStock$RPmat[y,] <- gnF$RPs
       tempStock$catchproj <- gnF$catchproj
+      tempStock$CatchProjEM[y] <- gnF$CatchProjEM
+      tempStock$FTrueTarget[y] <- gnF$FTrue
+      
+
+      
+      tempStock$F_projected[(y-1) + seq_along(gnF$f_proj)] <- gnF$f_proj
+      tempStock$ABC[(y-1) + seq_along(gnF$abc_proj)] <- gnF$abc_proj
+      tempStock$OFL[(y-1) + seq_along(gnF$ofl_proj)] <- gnF$ofl_proj
+      
+      
       
       tempStock$hcr[[r]][[y]] <- gnF$RiskPolicy %>% 
         mutate(rep = r, year_i = y, .before=everything())
@@ -167,6 +177,10 @@ get_advice <- function(stock){
                          RPlast = tempStock$RPmat[y-1,], evalRP = FALSE,
                          stock = tempStock)
         tempStock$RPmat[y,] <- tempStock$RPmat[y-1,]
+        tempStock$CatchProjEM[y] <- gnF$CatchProjEM
+        tempStock$FTrueTarget[y] <- gnF$FTrue
+        #tempStock$OFL[y] <- gnF$ofl_proj
+        
     }
     
     # Report overfished status (based on previous year's data)
@@ -183,6 +197,7 @@ get_advice <- function(stock){
 
     # Tabulate advice (plus small constant)
       adviceF <- gnF$F + 1e-5
+      adviceF_True <- gnF$FTrue + 1e-5
 
       # Calculate expected J1N using parameters from last year's assessment
       # model (i.e., this is Dec 31 of the previous year). Recruitment is
@@ -196,6 +211,29 @@ get_advice <- function(stock){
                          Ry1 = tail(parpop$R, 1)) # last years R
       }
 
+
+      # use true target F to calculate what the projected catch would be if the assessment was correct
+      # because pstar projects at Fmsy, need a different method for pstar HCR
+      if(tolower(mproc[m,]$HCR) == 'pstar'){
+        # first get catch at FMSY 
+        CatchProjOM_temp <- get_catch(F_full = adviceF_True, M = natM[y], N = J1N[y,], selC = slxC[y,])
+        CatchProjOM_temp <- sum(CatchProjOM_temp %*% waa[y,]) 
+        # apply pstar 
+        P <- calc_pstar(SSB[y]/RPmat[y,4], parmgt = mproc[m,], rp=gnF$RiskPolicy)
+        CV <- mproc[m,]$PSTAR_CV
+        CatchProjOM[y] <- calc_ABC(CatchProjOM_temp,P,CV)
+        
+        
+        
+      }else{
+        CatchProjOM_temp <- get_catch(F_full = adviceF_True, M = natM[y], N = J1N[y,], selC = slxC[y,])
+
+        CatchProjOM[y] <- sum(CatchProjOM_temp %*% waa[y,])
+        
+      }
+      
+      
+      
       quota <- get_catch(F_full = adviceF, M = natM[y], N = J1N[y,], selC = slxC[y,])
       quota <- quota %*% waa[y,]
       F_fullAdvice[y] <- adviceF

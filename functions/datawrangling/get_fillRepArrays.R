@@ -20,10 +20,33 @@ get_fillRepArrays <- function(stock){
     omval$OFdStatus[r,m,] <- OFdStatus
     omval$mxGradCAA[r,m,] <- mxGradCAA
     omval$F_fullAdvice[r,m,] <- F_fullAdvice #AEW
+    
+    omval$CatchProjEM[r,m,] <- CatchProjEM
+    omval$CatchProjOM[r,m,] <- CatchProjOM
+    omval$FTrueTarget[r,m,] <- FTrueTarget
+    
+
+    
+    omval$F_projected[r,m,] <- F_projected
+    omval$ABC[r,m,] <- ABC
+    omval$OFL[r,m,] <- OFL
+    
     omval$ACL[r,m,] <- ACL #AEW
     omval$OFgStatus[r,m,] <- OFgStatus #AEW
     omval$SSB_cur[r,m,] <- SSB_cur #AEW
     omval$natM[r,m,] <- natM #AEW
+    
+    
+    omval$obs_sumCW[r,m,] <- obs_sumCW
+    omval$Index[r,m,] <- sumIN
+    omval$obs_Index[r,m,] <- obs_sumIN
+    
+    omval$paaCN[r,m,,] = paaCN
+    omval$paaIN[r,m,,] = paaIN
+    
+    omval$obs_paaCN[r,m,,] = obs_paaCN
+    omval$obs_paaIN[r,m,,] = obs_paaIN
+    
     
     # annPercentChange not true vector -- just repeated values. This needs
     # to be calculated after the run so that the appropriate time windows

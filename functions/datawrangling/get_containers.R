@@ -6,6 +6,7 @@ get_containers <- function(stockPar){
   yxage = matrix(NA, nrow=nyear, ncol=stockPar$nage)
   yx0 = rep(NA, nyear)
   est = matrix(NA,nyear,106)
+  age = stockPar$nage
   
   nomyear = nyear - (stockPar$ncaayear + fyear + nburn)
   nmproc = nrow(mproc)
@@ -23,6 +24,14 @@ get_containers <- function(stockPar){
                                           paste0('nyear', 1:nyear),
                                           paste0('nyear', 1:nyear)))
   
+  save_vector_ann3 = array(data = NA,
+                           dim = c(nrep, nmproc, nyear, age),
+                           dimnames = list(paste0('rep', 1:nrep), 
+                                           paste0('mproc', 1:nmproc),
+                                           paste0('nyear', 1:nyear),
+                                           paste0('nage',1:age)))
+  
+  
   
   # Revised container style (index by rep and year, repeated by mproc when stock object generated for each mproc)
   rep_year_container = vector(mode='list', length = nrep)
@@ -39,6 +48,10 @@ get_containers <- function(stockPar){
     codCW = yxage,
     codCW2 = yx0,
     CW = yxage,
+    
+    CatchProjOM = yx0,
+    CatchProjEM = yx0,
+    
     IN = yxage,
     IJ1= yxage,
     laa = yxage,
@@ -49,6 +62,13 @@ get_containers <- function(stockPar){
     mat = yxage,
     F_full = yx0,
     F_fullAdvice = yx0,
+    FTrueTarget = yx0,
+    
+    F_projected = yx0,
+    
+    ABC = yx0,
+    OFL = yx0,
+    
     ACL = yx0,
     R = yx0,
     Rhat = yx0,
@@ -138,9 +158,30 @@ get_containers <- function(stockPar){
       R = save_vector_ann,
       F_full = save_vector_ann,
       F_fullAdvice = save_vector_ann,
+      FTrueTarget = save_vector_ann,
+      
+      F_projected = save_vector_ann,
+      ABC = save_vector_ann,
+      OFL = save_vector_ann,
+      
       ACL = save_vector_ann,
       econCW= save_vector_ann, 
       sumCW = save_vector_ann,
+      
+      obs_sumCW = save_vector_ann,
+
+      Index = save_vector_ann,
+      obs_Index = save_vector_ann,
+      
+      paaCN = save_vector_ann3,
+      paaIN = save_vector_ann3,
+      
+      obs_paaCN = save_vector_ann3,
+      obs_paaIN = save_vector_ann3,
+      
+      CatchProjOM = save_vector_ann,
+      CatchProjEM = save_vector_ann,
+      
       annPercentChange = save_vector_ann, #cheap ... not really vector.
       meanSizeCN = save_vector_ann,
       meanSizeIN = save_vector_ann,
@@ -228,11 +269,19 @@ get_containers <- function(stockPar){
     store_SSBMSY = vector(mode='list', length = nrep)
     store_MSY = vector(mode='list', length = nrep)
     store_SelAA = vector(mode='list', length = nrep)
+    store_fleetSelAA = vector(mode='list', length = nrep)
+    store_IndSelAA = vector(mode='list', length = nrep)
+    store_NAAdevs = vector(mode='list', length = nrep)
+
     store_Convergence = vector(mode='list', length=nrep)
+    store_BadParamFlag = vector(mode='list', length=nrep)
     store_MohnsRho_SSB = vector(mode='list', length=nrep)
     store_MohnsRho_F = vector(mode='list', length=nrep)
     store_MohnsRho_R = vector(mode='list', length=nrep)
     store_MohnsRho_N = vector(mode='list', length=nrep)
+    
+    store_SSBcv = vector(mode='list', length = nrep)
+    
     store_pars_Ecovbeta = vector(mode='list', length=nrep)
     store_pars_q = vector(mode='list', length=nrep)
     store_pars_Ecov_process = vector(mode='list', length=nrep)
@@ -249,11 +298,21 @@ get_containers <- function(stockPar){
       store_SSBMSY[[irep]]  <- rep(NA, nyear) # Single time series since a single value in each year
       store_MSY[[irep]]  <- rep(NA, nyear) # Single time series since a single value in each year
       store_SelAA[[irep]] <- vector(mode='list', length = nyear)
+      store_fleetSelAA[[irep]] <- vector(mode='list', length = nyear)
+      store_IndSelAA[[irep]] <- vector(mode='list', length = nyear)
+      store_NAAdevs[[irep]] <- vector(mode='list', length = nyear)
+      
       store_Convergence[[irep]] <- rep(NA, nyear) # Single time series, will only populate years where assessment run
+      store_BadParamFlag[[irep]] <- rep(NA, nyear) # Single time series, will only populate years where assessment run
+      
+      
       store_MohnsRho_SSB[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
       store_MohnsRho_F[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
       store_MohnsRho_R[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
       store_MohnsRho_N[[irep]] <- vector(mode='list', length = nyear)
+      
+      store_SSBcv[[irep]] <- vector(mode='list', length = nyear)
+      
       store_pars_Ecovbeta[[irep]] <- vector(mode='list', length = nyear)
       store_pars_q[[irep]] <- vector(mode='list', length = nyear)
       store_pars_Ecov_process[[irep]] <- vector(mode='list', length = nyear)
@@ -271,11 +330,18 @@ get_containers <- function(stockPar){
       SSBMSY = store_SSBMSY,
       MSY = store_MSY,
       SelAA = store_SelAA,
+      fleetSelAA = store_fleetSelAA,
+      IndSelAA = store_IndSelAA,
+      NAAdevs = store_NAAdevs,
       checkConvergence = store_Convergence,
+      checkBadParams = store_BadParamFlag,
       MohnsRho_SSB = store_MohnsRho_SSB,
       MohnsRho_F = store_MohnsRho_F,
       MohnsRho_R = store_MohnsRho_R,
       MohnsRho_N = store_MohnsRho_N,
+      
+      SSBcv = store_SSBcv,
+      
       pars_Ecov_beta = store_pars_Ecovbeta,
       pars_Ecov_process = store_pars_Ecov_process,
       pars_q = store_pars_q

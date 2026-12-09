@@ -54,7 +54,8 @@ summarize_results <- function(omvalGlobal, whamGlobal, hcr, stamp, dir){
   traj <- list(SSB = NA,
                F = NA,
                R = NA,
-               Catch = NA)
+               Catch = NA,
+               SSBcv = NA)
   
   for(t in names(traj)){
     ls <- whamGlobal[[s]][[t]]
