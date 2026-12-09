@@ -49,7 +49,7 @@ fyear <- 48 # increased for haddock
 
 
 # maximum year predicted into the future
-#mxyear <- 2040 # original values
+# mxyear <- 2040 # original values
 # mxyear <- 200 # 2025 update
 # mxyear <- fmyear + 5 # testing
 mxyear <- fmyear+30 # 30 year projection
