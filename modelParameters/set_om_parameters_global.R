@@ -20,8 +20,8 @@ mprocfile<-"mproc.csv"
 # stockExclude <- NULL indludes all stocks.
 # Available stocks: , 'haddockGB', 'codGB', 'pollock', 'yellowtailflounderGB', 'codWGOM', 'haddockGOM'
 
-# stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "haddockGOM")     # Run WGOM cod
- stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "codWGOM")         # Run GOM haddock
+ stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "haddockGOM")     # Run WGOM cod
+# stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "codWGOM")         # Run GOM haddock
 
 
 #### historic assessment values #### AEW
@@ -51,8 +51,8 @@ fyear <- 48 # increased for haddock
 # maximum year predicted into the future
 # mxyear <- 2040 # original values
 # mxyear <- 200 # 2025 update
- mxyear <- fmyear + 10 # testing
-# mxyear <- fmyear+30 # 30 year projection
+# mxyear <- fmyear + 10 # testing
+ mxyear <- fmyear+30 # 30 year projection
 
 #### Burn-in parameters ####
 
