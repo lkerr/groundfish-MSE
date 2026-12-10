@@ -28,9 +28,42 @@ if(runClass != 'HPCC'){
 #set the rng state based on system time.  Store the random state.
 # if we use a plain old date (seconds since Jan 1, 1970), the number is actually too large, but we can just rebase to seconds since Jan 1, 2018.
 
-start<-Sys.time()-as.POSIXct("2018-01-01 00:00:00", "%Y-%m-%d %H:%M:%S")
-start<-as.double(start)*100
-set.seed(start)
+ start<-Sys.time()-as.POSIXct("2018-01-01 00:00:00", "%Y-%m-%d %H:%M:%S")
+ start<-as.double(start)*100
+ 
+ 
+ ##### Get the SLURM job and array task numbers for setting seed and saving results files from HPC runs
+ arrayjob <- Sys.getenv("SLURM_ARRAY_JOB_ID")
+ arraytask <- Sys.getenv("SLURM_ARRAY_TASK_ID") # task number within the array
+ arraymax <- Sys.getenv("SLURM_ARRAY_TASK_MAX") # maximum task number within the array
+ 
+ print("Array Job variable:")
+ print(arrayjob)
+ print("Array Task variable:")
+ print(arraytask)
+ print("Array Max variable:")
+ print(arraymax)
+ 
+ jobid <- ifelse(arrayjob == "" & arraytask == "",
+                 "local",
+                 paste(arrayjob, arraytask, sep = "_"))
+ 
+ print("jobid variable:")
+ print(jobid)
+ 
+ stamp <- paste(timeString, jobid, sep = "_")
+ 
+ print("stamp:")
+ print(stamp)
+ 
+ 
+ 
+ seed <- ifelse(arrayjob == "" & arraytask == "",
+                start, c(arrayjob, arraytask))
+ print("seed:")
+ print(seed)
+ 
+set.seed(seed)
 
 oldseed_ALL <- .Random.seed
 showProgBar<-TRUE
@@ -179,30 +212,7 @@ big_loop
 
 
   #### save results ####
-    ##### Get the SLURM job and array task numbers for saving results files from HPC runs
-    arrayjob <- Sys.getenv("SLURM_ARRAY_JOB_ID")
-    arraytask <- Sys.getenv("SLURM_ARRAY_TASK_ID") # task number within the array
-    arraymax <- Sys.getenv("SLURM_ARRAY_TASK_MAX") # maximum task number within the array
-    
-    print("Array Job variable:")
-    print(arrayjob)
-    print("Array Task variable:")
-    print(arraytask)
-    print("Array Max variable:")
-    print(arraymax)
-    
-    jobid <- ifelse(arrayjob == "" & arraytask == "",
-                    "local",
-                    paste(arrayjob, arraytask, sep = "_"))
-    
-    print("jobid variable:")
-    print(jobid)
-    
-    stamp <- paste(timeString, jobid, sep = "_")
-    
-    print("stamp:")
-    print(stamp)
-    
+
   omvalGlobal <- sapply(1:nstock, function(x) stock[[x]]['omval'])
   names(omvalGlobal) <- sapply(1:nstock, function(x) stock[[x]][['stockName']])
 #  save(omvalGlobal, file=paste0(ResultDirectory,'/sim/omvalGlobal_', stamp, '.Rdata'))
