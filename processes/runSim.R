@@ -59,7 +59,7 @@ if(runClass != 'HPCC'){
  
  
  seed <- ifelse(arrayjob == "" & arraytask == "",
-                start, c(arrayjob, arraytask))
+                start, as.numeric(paste0(arrayjob, arraytask)))
  print("seed:")
  print(seed)
  
