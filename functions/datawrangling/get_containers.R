@@ -65,6 +65,7 @@ get_containers <- function(stockPar){
     FTrueTarget = yx0,
     
     F_projected = yx0,
+    F_projected_cv = yx0,
     
     ABC = yx0,
     OFL = yx0,
@@ -165,6 +166,7 @@ get_containers <- function(stockPar){
       FTrueTarget = save_vector_ann,
       
       F_projected = save_vector_ann,
+      F_projected_cv = save_vector_ann,
       ABC = save_vector_ann,
       OFL = save_vector_ann,
       

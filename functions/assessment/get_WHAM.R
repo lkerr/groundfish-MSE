@@ -287,7 +287,7 @@ get_WHAM <- function(stock,...){
         F.report= exp(whamEst$rep$log_F_tot),
         catch = whamEst$rep$pred_catch,
         NAA.devs = whamEst$rep$NAA_devs,
-        terminalCV = tail(ssb_cv)
+        terminalCV = tail(ssb_cv, 1)
         )}
     
     

@@ -224,6 +224,8 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
           
           nyr_proj <- padding + offset
           fmsy_proj <- stockEnv$res$FMSY
+          em_terminal_cv <- stockEnv$res$terminalCV
+          
           
           proj_F_opt <- rep(NA, nyr_proj)
           proj <- rep(NA, nyr_proj)
@@ -262,7 +264,8 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
             ### get ABC
             if(tolower(parmgt$HCR) == 'pstar'){
               P_p <- calc_pstar(relB = tail(parpop$SSBhat,1)/BThresh, parmgt = parmgt, rp = rp)
-              CV_p <- parmgt$PSTAR_CV     # do this here so that we can inflate based on year since assessment or use wham estimated CV
+              CV_p <- get_cv(setting = parmgt$PSTAR_CV, mod = stockEnv$whamEst, mod.proj = mod.ofl,
+                             inflate = parmgt$INFLATE_CV, ny = p-offset)
               
               abc_p<-calc_ABC(ofl_p,P_p,CV_p)
               
@@ -281,8 +284,8 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
               
               # Extract projected catch as ABC
               abc_p <- mod.abc$rep$pred_catch %>% rowSums %>% tail(1)
+              
             } # end of ABC calculation
-
 
             
             # revise projection specifications so subsequent projection use this years ABC
@@ -294,9 +297,18 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
             proj.opts_p$proj_Fcatch <- proj
             proj.opts_p$proj_F_opt <- proj_F_opt  
             mod.abc <- project_wham(stockEnv$whamEst, proj.opts = proj.opts_p)
-            f_proj <- exp(mod.abc$rep$log_F_tot) %>% tail(padding)}
+
             
-            # Save OFL, ABC, pstar, CV.
+            m_est <- as.list(mod.abc$sdrep, what = "Est", report = TRUE)
+            m_sd <- as.list(mod.abc$sdrep, what = "Std", report = TRUE)
+            m_f <- calc.uncertainty(log.est = m_est$log_F_tot, log.se = m_sd$log_F_tot) %>%
+              mutate(year = mod.abc$years_full, .before = everything())
+            
+            f_proj <- m_f %>% pull(est) %>% tail(padding)
+            f_proj_cv <- m_f %>% pull(CV) %>% tail(padding)
+            }
+              
+            # Save OFL, ABC
             ofl_proj[p-offset] <- ofl_p
             abc_proj[p-offset] <- abc_p
 
@@ -311,8 +323,7 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
           risk_policy_z <- rep(rp %>% pull(z), length(f_proj))
           risk_policy_rec_prob <- rep(rp %>% pull(rec_prob), length(f_proj))
           
-      
-          
+
   ###################### Old wham projection code
             
 #            f_proj <- c(tail(stockEnv$res$F.report,1), rep(F, padding)) # projected F: 1yr at last F, remaining at target F
@@ -480,6 +491,7 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
         
       # Reload some things that get are generated during the projection code, but re-saved evertime this function is run for BRPs
       f_proj <- stockEnv$F_projected[y]
+      f_proj_cv <- stockEnv$F_projected_cv[y]
       abc_proj <- stockEnv$ABC[y]
       ofl_proj <- stockEnv$OFL[y]
       pstar_applied <- stockEnv$pstar_applied[y]
@@ -511,7 +523,7 @@ get_nextF <- function(parmgt, parpop, parenv, RPlast, evalRP, stockEnv){
     out <- list(F = F, RPs = c(FrefRPvalue, BrefRPvalue,FrefTRPvalue, BrefTRPvalue), 
                 ThresholdRPs = c(FThresh, BThresh), OFdStatus = overfished,
                 OFgStatus = overfishing, catchproj=catchproj, 
-                f_proj = f_proj, abc_proj = abc_proj, ofl_proj = ofl_proj,
+                f_proj = f_proj, f_proj_cv = f_proj_cv, abc_proj = abc_proj, ofl_proj = ofl_proj,
                 pstar_applied = pstar_applied, cv_applied = cv_applied, 
                 fratio_applied_EM = fratio_applied_EM, CatchProjEM = CatchProjEM, FTrue=FTrue,
                 risk_policy_z = risk_policy_z, risk_policy_rec_prob = risk_policy_rec_prob,

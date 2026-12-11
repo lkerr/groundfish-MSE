@@ -166,6 +166,7 @@ get_advice <- function(stock){
       tempStock$ABC[y.replace] <- gnF$abc_proj[seq_along(y.replace)]
       tempStock$OFL[y.replace] <- gnF$ofl_proj[seq_along(y.replace)]
       tempStock$F_projected[y.replace] <- gnF$f_proj[seq_along(y.replace)]
+      tempStock$F_projected_cv[y.replace] <- gnF$f_proj_cv[seq_along(y.replace)]
       
       tempStock$pstar_applied[y.replace] <- gnF$pstar_applied[seq_along(y.replace)]
       tempStock$cv_applied[y.replace] <- gnF$cv_applied[seq_along(y.replace)]

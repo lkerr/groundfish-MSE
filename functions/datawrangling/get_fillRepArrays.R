@@ -28,6 +28,7 @@ get_fillRepArrays <- function(stock){
 
     
     omval$F_projected[r,m,] <- F_projected
+    omval$F_projected_cv[r,m,] <- F_projected_cv
     omval$ABC[r,m,] <- ABC
     omval$OFL[r,m,] <- OFL
     omval$pstar_applied[r,m,] <- pstar_applied
