@@ -61,8 +61,8 @@ wham_settings$haddockGOM <- list(model_name = "haddockGOM",
                               
                               recruit_model = 2,
                               
-                             # NAA_re = list(sigma = "rec+1", cor = "2dar1"),
-                              NAA_re = list(sigma = "rec", cor = "ar1_y"), # run w/o full NAA REs, only recruitment
+                              NAA_re = list(sigma = "rec+1", cor = "2dar1"),
+                              #NAA_re = list(sigma = "rec", cor = "ar1_y"), # run w/o full NAA REs, only recruitment
                               basic_info = list(fracyr_SSB = 0, fracyr_indices = 0.5)
                               
                               #index_info = list(fracyr_indices = 0.5)

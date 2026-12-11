@@ -117,20 +117,22 @@ caaInScalar <- 1 # HAVENT CHANGED
 #### Error parameters ####
 
 # observation error levels
-oe_sumCW <- 0.1 # from GOM haddock 2024 management track dat file. Most recent 20 or so years use this.
+oe_sumCW <- 0.05 # assumed. GOM haddock 2024 management track dat file. Most recent 20 or so years use this.
 oe_sumCW_typ <- 'lognorm'
 
-oe_paaCN <- 140 # from GOM haddock 2024 management track dat file. Most recent 20 or so years use this.
+# oe_paaCN <- 140 # from GOM haddock 2024 management track dat file. Most recent 20 or so years use this.
+oe_paaCN <- 150 # assumed
 oe_paaCN_typ <- 'multinomial'
 
 
 ##########
 # oe_sumIN <- 0.43 # from GOM haddock 2024 management track dat file. Mean of all CVs for Spring BTS. Fall is 0.40
 # oe_sumIN <- 0.33 # from GOM haddock 2024 management track dat file. Mean of 10 most recent CVs for Spring BTS. Fall is 0.36
-oe_sumIN <- 0.3 # from GOM haddock 2024 management track dat file. Seasonally stratified mean of 10 most recent CVs for Spring and Fall BTS (0.32), rounded
+# oe_sumIN <- 0.3 # from GOM haddock 2024 management track dat file. Seasonally stratified mean of 10 most recent CVs for Spring and Fall BTS (0.32), rounded
+oe_sumIN <- 0.25 # assumed
 oe_sumIN_typ <- 'lognorm'
 
-oe_paaIN <- 50 # Assumed. Increased from GOM haddock 2024 management track dat file, which uses 25 for spring, and 12 for fall over the last 20 years
+oe_paaIN <- 150 # Assumed. Increased from GOM haddock 2024 management track dat file, which uses 25 for spring, and 12 for fall over the last 20 years
 oe_paaIN_typ <- 'multinomial'
 
 oe_effort <- 0.01  #### DID NOT CHANGE
