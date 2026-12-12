@@ -230,12 +230,11 @@ get_advice <- function(stock){
         CatchProjOM_temp <- get_catch(F_full = adviceF_True, M = natM[y], N = J1N[y,], selC = slxC[y,])
         CatchProjOM_temp <- sum(CatchProjOM_temp %*% waa[y,]) 
         # apply pstar 
-        P <- calc_pstar(SSB[y]/RPmat[y,4], parmgt = mproc[m,], rp=gnF$RiskPolicy)
-        CV <- mproc[m,]$PSTAR_CV
+    
+        P <- pstar_applied[y]
+        CV <- cv_applied[y]
         CatchProjOM[y] <- calc_ABC(CatchProjOM_temp,P,CV)
-        
-        
-        
+
       }else{
         CatchProjOM_temp <- get_catch(F_full = adviceF_True, M = natM[y], N = J1N[y,], selC = slxC[y,])
 
