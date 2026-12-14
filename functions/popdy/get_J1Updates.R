@@ -67,7 +67,7 @@ get_J1Updates <- function(stock){
     # Add NAA deviations if in historical period and they exist. Otherwise, assume 0.
     devs <- if (histAssess == F | 
                 is.null(assess_vals$NAA_deviations)) {rep(0, nage)} else {
-                  if(y %in% assess_vals$assessdat$MSEyr %>% head(-1)){
+                  if(y %in% (assess_vals$assessdat$MSEyr %>% head(-1))){
                     assess_vals$NAA_deviations %>%  dplyr::filter(MSEyr == y) %>% pull(re) }else{
                       # add in mean + sd to carry forward
                       assess_vals$NAA_m_sd %>%
