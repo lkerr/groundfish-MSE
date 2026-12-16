@@ -51,8 +51,8 @@ fyear <- 48 # increased for haddock
 # maximum year predicted into the future
 # mxyear <- 2040 # original values
 # mxyear <- 200 # 2025 update
-# mxyear <- fmyear + 10 # testing
- mxyear <- fmyear+30 # 30 year projection
+ mxyear <- fmyear + 10 # testing
+# mxyear <- fmyear+30 # 30 year projection
 
 #### Burn-in parameters ####
 
