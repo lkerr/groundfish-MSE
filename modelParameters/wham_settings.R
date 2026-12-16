@@ -51,10 +51,10 @@ wham_settings$haddockGOM <- list(model_name = "haddockGOM",
                               selectivity = list(model=c("age-specific","age-specific"), # selectivity for catch, index
                                                  initial_pars=list(stock$haddockGOM$selC,
                                                                    stock$haddockGOM$selI),
-                                                 fix_pars=list(which(stock$haddockGOM$selC==1),
-                                                               which(stock$haddockGOM$selI ==1))
+                                                 # fix_pars=list(which(stock$haddockGOM$selC==1),
+                                                   #            which(stock$haddockGOM$selI ==1))
                                                  
-                                                 # fix_pars=list(c(1:9),c(1:9))
+                                                 fix_pars=list(c(1:9),c(1:9))
                                                  
                               ),
                               
