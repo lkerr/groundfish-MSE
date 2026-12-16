@@ -362,18 +362,7 @@ get_containers <- function(stockPar){
                           om_qC = rep_year_container,
                           om_qR = rep_year_container)
   
-  assess_vals = list(
-    assess_dat=as.data.frame(list(
-      Year=c(rep(999,nyear)),
-      F=c(rep(999,nyear)),
-      comF=c(rep(999,nyear)),
-      recF=c(rep(999,nyear)),
-      R=c(rep(999,nyear)),
-      M=c(rep(999,nyear)),
-      MSEyr=c(rep(999,nyear)))),
-    assess_st_yr=999,
-    NAA_deviations = NA
-  )
+
   
   out$hcr <- rep_year_container
   
@@ -383,6 +372,7 @@ get_containers <- function(stockPar){
     store_SSB = vector(mode='list', length = nrep)
     
     store_F = vector(mode='list', length = nrep)
+    store_F_pop = vector(mode='list', length = nrep)
     store_FAA = vector(mode='list', length = nrep)
     store_comF = vector(mode='list', length = nrep)
     store_comFAA = vector(mode='list', length = nrep)
@@ -393,6 +383,7 @@ get_containers <- function(stockPar){
     store_NAA = vector(mode='list', length = nrep)
     
     store_Catch = vector(mode='list', length = nrep)
+    store_Catch_pop = vector(mode='list', length = nrep)
     store_comCatch = vector(mode='list', length = nrep)
     store_recCatch = vector(mode='list', length = nrep)
     
@@ -402,6 +393,7 @@ get_containers <- function(stockPar){
     
     store_FMSY = vector(mode='list', length = nrep)
     store_SSBMSY = vector(mode='list', length = nrep)
+    store_SSBMSY_pop = vector(mode='list', length = nrep)
     store_MSY = vector(mode='list', length = nrep)
     
     store_SelAA = vector(mode='list', length = nrep)
@@ -426,6 +418,8 @@ get_containers <- function(stockPar){
       store_SSB[[irep]] <- vector(mode='list', length = nyear)
       
       store_F[[irep]] <- vector(mode='list', length = nyear)
+      store_F_pop[[irep]] <- vector(mode='list', length = nyear)
+      
       store_FAA[[irep]] <- vector(mode='list', length = nyear)
       store_comF[[irep]] <- vector(mode='list', length = nyear)
       store_comFAA[[irep]] <- vector(mode='list', length = nyear)
@@ -436,6 +430,8 @@ get_containers <- function(stockPar){
       store_NAA[[irep]] <- vector(mode='list', length = nyear)
       
       store_Catch[[irep]] <- vector(mode='list', length = nyear)
+      store_Catch_pop[[irep]] <- vector(mode='list', length = nyear)
+      
       store_comCatch[[irep]] <- vector(mode='list', length = nyear)
       store_recCatch[[irep]] <- vector(mode='list', length = nyear)
       
@@ -446,6 +442,7 @@ get_containers <- function(stockPar){
       
       store_FMSY[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
       store_SSBMSY[[irep]]  <- rep(NA, nyear) # Single time series since a single value in each year
+      store_SSBMSY_pop[[irep]]  <- rep(NA, nyear) # Single time series since a single value in each year
       store_MSY[[irep]]  <- rep(NA, nyear) # Single time series since a single value in each year
       
       store_SelAA[[irep]] <- vector(mode='list', length = nyear)
@@ -473,6 +470,7 @@ get_containers <- function(stockPar){
       SSB = store_SSB,
       
       F = store_F,
+      F_pop = store_F_pop,
       FAA = store_FAA,
       comF = store_comF,
       comFAA = store_comFAA,
@@ -483,6 +481,7 @@ get_containers <- function(stockPar){
       NAA = store_NAA,
       
       Catch = store_Catch,
+      Catch_pop = store_Catch_pop,
       comCatch = store_comCatch,
       recCatch = store_recCatch,
       
@@ -493,6 +492,7 @@ get_containers <- function(stockPar){
       
       FMSY = store_FMSY,
       SSBMSY = store_SSBMSY,
+      SSBMSY_pop = store_SSBMSY_pop,
       MSY = store_MSY,
       SelAA = store_SelAA,
       comSelAA = store_comSelAA,

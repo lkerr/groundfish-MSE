@@ -74,11 +74,12 @@ fmyearIdx <- which(yrs == fmyear)
 ####### Keep the same number of years as CMIP so that Burn-IN works properly
 
 # Check if there is a stock-specific temperature file
+# updated for two stocks, for bsb only N has temp data, doubl check file reading if both stocks have temp data
 checkfiles <- list.files(path = "data/data_processed", full.names = T)
-if(any(str_detect(checkfiles, stockNames))){
+if(any(str_detect(checkfiles, str_c(stockNames, collapse = "|")))){
   MOM6 <- data.frame(year = yrs_temp) %>% 
     left_join(
-      read.csv(checkfiles[str_detect(checkfiles, stockNames)]) %>%
+      read.csv(checkfiles[str_detect(checkfiles, str_c(stockNames, collapse = "|"))]) %>%
         dplyr::filter(SSP == "SSP245") %>% 
         select(year, temp = temp, Tanom = Temp_Anomaly)
       )
