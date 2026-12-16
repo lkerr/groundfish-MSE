@@ -36,7 +36,7 @@ get_HistAssess <- function(stock) {
              re = case_when(age == 1 ~ 0, .default = re)) %>%  # set age 1 deviation to 0. We use the estimated age 1 trajectory, which already incorporates for the deviation
       left_join(select(assessdat, year = Year, MSEyr), by = "year")
       
-    fn3 <- paste('./data/data_raw/AssessmentHistory/',stockNames[i], '_NAA_m_sd.csv', sep = '')
+    fn3 <- paste('./data/data_raw/AssessmentHistory/',stockNames[i], '_NAA_m_sd_noTerminal.csv', sep = '')
     devs_m_sd <- read.csv(fn3)
     
       }
