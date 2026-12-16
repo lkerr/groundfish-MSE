@@ -20,7 +20,12 @@
 
 get_BBRP <- function(parmgt, parpop, parenv, Rfun_lst, FBRP,
                      distillBmsy=mean, stockEnv){
-
+  
+  
+  if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    stockEnv$waa_mis <- FALSE
+  }
+  
 #Assigning misspecified weight-at-age if there is a weight-at-age misspecification
   if (stockEnv$waa_mis=='TRUE'){
     parpop$waa<-stock[[1]]$waa[1,]
@@ -49,6 +54,11 @@ get_BBRP <- function(parmgt, parpop, parenv, Rfun_lst, FBRP,
 
     Rfun <- Rfun_lst[[parmgt$RFUN_NM]]
 
+    if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    parpop$R <- parpop$R_1 + parpop$R_2
+      }
+    
+    
     funR <- Rfun(parpop = parpop,
                  parmgt= parmgt,
                  ny = parmgt$BREF_PAR0,

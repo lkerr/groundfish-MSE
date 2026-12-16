@@ -43,20 +43,41 @@
 get_perRecruit <- function(parmgt, parpop, 
                            nage=100, nF=1000, nFrep=100){
   
-  if(is.null(parpop$mat) & parmgt$FREF_TYP == 'SPR'){
+  if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    
+    if(is.null(parpop$mat_1) & is.null(parpop$mat_2) & parmgt$FREF_TYP == 'SPR'){
+      stop('get_perRecruit: must provide maturity if using SPR')
+  }}else if(is.null(parpop$mat) & parmgt$FREF_TYP == 'SPR'){
     stop('get_perRecruit: must provide maturity if using SPR')
   }
   
+  
+  if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE) & parmgt$FREF_TYP != "SPR"){
+    stop("BSB two stock integration only works with SPR FREF")
+  }
+  
+
   # If M is not a vector make it a vector
   if(length(parpop$M) == 1 & nfleet == 2){
     
-    parpop$M <- rep(parpop$M, length(parpop$selC))
+     if (length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    parpop$M <- rep(parpop$M, length(parpop$selC_1)) # sels are the same length
+     }else{
+       parpop$M <- rep(parpop$M, length(parpop$selC))
+    }
+    
+
     
   } else if (length(parpop$M) == 1 & nfleet != 2){
     
-    parpop$M <- rep(parpop$M, length(parpop$sel)) # there is no sel if nfleet != 2
+    parpop$M <- rep(parpop$M, length(parpop$sel)) 
     
-    }
+  } 
+  
+  
+  
+  
+ 
   
 
   
@@ -65,7 +86,7 @@ get_perRecruit <- function(parmgt, parpop,
   
   
   # potential levels of F for INSIDE the function (i.e., not output)
-  F_full <- seq(0, 2, length.out = nF)
+  F_full <- seq(0, 4, length.out = nF)
   #comF_full <- seq(0, 2, length.out = nF)
   #recF_full <- seq(0, 2, length.out = nF)
   
@@ -75,20 +96,45 @@ get_perRecruit <- function(parmgt, parpop,
   # Adjust input vectors so they match with the number of ages
   # over which the Y/R or SSB/R is being applied.
   if(nfleet == 2){
+    if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+      selC_1 <-  c(c(parpop$selC_1), rep(tail(c(parpop$selC_1), 1), nage-length(parpop$selC_1)))
+      selR_1 <-  c(c(parpop$selR_1), rep(tail(c(parpop$selR_1), 1), nage-length(parpop$selR_1))) 
+      
+      selC_2 <-  c(c(parpop$selC_2), rep(tail(c(parpop$selC_2), 1), nage-length(parpop$selC_2)))
+      selR_2 <-  c(c(parpop$selR_2), rep(tail(c(parpop$selR_2), 1), nage-length(parpop$selR_2)))
+      
+    }else{
     selC <-  c(c(parpop$selC), rep(tail(c(parpop$selC), 1), nage-length(parpop$selC)))
     selR <-  c(c(parpop$selR), rep(tail(c(parpop$selR), 1), nage-length(parpop$selR)))
+    }
   }else{
     sel <- c(c(parpop$sel), rep(tail(c(parpop$sel), 1), nage-length(parpop$sel)))
   }
-  waa <- c(c(parpop$waa), rep(tail(c(parpop$waa), 1), nage-length(parpop$waa)))
+  
+  if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    waa_1 <- c(c(parpop$waa_1), rep(tail(c(parpop$waa_1), 1), nage-length(parpop$waa_1)))
+    waa_2 <- c(c(parpop$waa_2), rep(tail(c(parpop$waa_2), 1), nage-length(parpop$waa_2)))
+  }else{waa <- c(c(parpop$waa), rep(tail(c(parpop$waa), 1), nage-length(parpop$waa)))}
+  
   
   #If weight-at-age is misspecified, make sure it is misspecified in per recruit estimation
   if (stock[[1]]$waa_mis==TRUE){
     waa<-c(c(stock[[1]]$waa[1,]), rep(tail(c(parpop$waa), 1), nage-length(parpop$waa)))
   }
-  
+
+  # M is the same for both BSB stocks
   M <- c(c(parpop$M), rep(tail(c(parpop$M), 1), nage-length(parpop$M)))
-  mat <- c(c(parpop$mat), rep(tail(c(parpop$mat), 1), nage-length(parpop$mat)))
+  
+  
+  if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+    mat_1 <- c(c(parpop$mat_1), rep(tail(c(parpop$mat_1), 1), nage-length(parpop$mat_1)))
+    mat_2 <- c(c(parpop$mat_2), rep(tail(c(parpop$mat_2), 1), nage-length(parpop$mat_2)))
+  }else{mat <- c(c(parpop$mat), rep(tail(c(parpop$mat), 1), nage-length(parpop$mat)))}
+  
+  
+  
+  
+  
   #if(!is.null(parpop$mat)){
   #  mat <- c(parpop$mat, rep(tail(parpop$mat, 1), nage-length(parpop$mat)))
   #}
@@ -101,17 +147,37 @@ get_perRecruit <- function(parmgt, parpop,
     # Calculate mortality, survival and catch
     if(nfleet == 2){
      
-      # estimate current ratio
-      #pcom.t <- parpop$comFhat / parpop$Fhat
       
-     pcom <- parpop$pcom.temp
-     #pcom <- .82
-     
-     scom <- selC * pcom
+      if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+
+        
+      #### need a selectivity that is representative of all 4 fleets and their proportions  
+        
+        
+        scom_1 <- selC_1 * parpop$pcom1.temp
+        srec_1 <- selR_1 * parpop$prec1.temp
+        
+        scom_2 <- selC_2 * parpop$pcom2.temp
+        srec_2 <- selR_2 * parpop$prec2.temp
+        
+        sel.z <- scom_1 + srec_1 + scom_2 + srec_2
+      
+        F <- sel.z * F_full[i]
+        
+        # need a stock percentage for mat and waa below
+        
+        waa <- (waa_1 * parpop$pstock1) + (waa_2 * parpop$pstock2)
+        mat <- (mat_1 * parpop$pstock1) + (mat_2 * parpop$pstock2)
+        }else{
+        
+      pcom <- parpop$pcom.temp
+      
+      
+      scom <- selC * pcom
       srec <- selR * (1-pcom)
       sel.z <- scom + srec
       
-    F <- sel.z * F_full[i]
+      F <- sel.z * F_full[i]}
     
     }else{
       F <- sel * F_full[i]
@@ -168,7 +234,7 @@ get_perRecruit <- function(parmgt, parpop,
     yvalue <- SSB
     
   }else if(parmgt$FREF_TYP == 'SPR'){
-  
+
     # maximum level for SSBR will occur at F[1] where F_full=0
     SSBRmax <- SSB[1]
     
