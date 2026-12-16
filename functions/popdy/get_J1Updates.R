@@ -1,5 +1,5 @@
 #Bulk of the OM
-get_J1Updates <- function(stock){
+get_J1Updates <- function(stock, assess_vals){
 
   out <- within(stock, {
 
@@ -55,10 +55,11 @@ get_J1Updates <- function(stock){
 
       # option to overwrite calculated values with historic assessment input values for each year
     if (histAssess == TRUE) {
-      for(i in 1:nstock){ ## i doesn't appear to index anything in this code chunk or nested functions. i.e., there is only one set of historical assessment values regardless of nstocks
+      for(i in 1:nstock){ #
         if(y %in% assess_vals$assessdat$MSEyr){
         
-        rep_assess <- get_AssessVals()
+        rep_assess <- get_AssessVals(assess_vals)
+        
         F_full[y] <- rep_assess$fish_mort
         
         if(nfleet == 2){
@@ -83,7 +84,7 @@ get_J1Updates <- function(stock){
                     # add in mean + sd to carry forward
                       assess_vals$NAA_m_sd %>%
                         group_by(age) %>%
-                        mutate(re = rnorm(1, mean = mean, sd = 0)) %>% pull(re)  # sd = sd for the true sd
+                        mutate(re = rnorm(1, mean = mean, sd = sd)) %>% pull(re)  # sd = sd for the true sd
                         
                     
                   }else{re = 0}

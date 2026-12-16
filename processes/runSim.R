@@ -65,14 +65,14 @@ for(r in 1:nrep){
     #### get historic assessment info if there is any
     if (histAssess == TRUE) {
       for (i in 1:nstock){
-      assess_vals <- get_HistAssess(stock = stock[[i]]) ### says for i in 1:nstock, but it probably doesn't work for multiple stocks... Looks like it only keeps historical values for the last stock.
+      assess_vals[[i]] <- get_HistAssess(stock = stock[[i]]) ### says for i in 1:nstock, but it probably doesn't work for multiple stocks... Looks like it only keeps historical values for the last stock.
       }
     }
 
     #### Top year loop ####
     for(y in fyear:nyear){
       for(i in 1:nstock){
-        stock[[i]] <- get_J1Updates(stock = stock[[i]])
+        stock[[i]] <- get_J1Updates(stock = stock[[i]], assess_vals = assess_vals[[i]])
       }
 
       source('processes/withinYearAdmin.R')
@@ -83,10 +83,24 @@ for(r in 1:nrep){
 
         manage_counter<-manage_counter+1 #this only gets incremented when y>=fmyearIdx
 
-        for(i in 1:nstock){
-          stock[[i]] <- get_advice(stock = stock[[i]])
-          #stock[[i]] <- get_relError(stock = stock[[i]])
+        
+        if(length(nstock == 2) & all(str_detect(stockNames, "blackseabass") == TRUE)){
+          
+          # i think get advice spits stock back out, so I think I need to have it split out a temporary stock object 
+          # maybe something with bsb in it, not temp in it, because tempstock exists elsewhere. 
+          # and then hardcode it back into the stock object so it works. 
+          stock[[i]] <- get_BSBadvice(stock1 = stock[["blackseabassN"]], stock2 = stock[["blackseabassS"]]) # hardcoding to keep N/S order
+
+          
+        }else{
+          
+          for(i in 1:nstock){
+            stock[[i]] <- get_advice(stock = stock[[i]])
+            #stock[[i]] <- get_relError(stock = stock[[i]])
+          }
         }
+        
+        
           #Construct the year-replicate index and use those to look up their values from random_sim_draw. This is currently unused.
 
         if(mproc$ImplementationClass[m]=="Economic"){ #Run the economic model

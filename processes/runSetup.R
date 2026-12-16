@@ -151,7 +151,22 @@ for(i in 1:nstock){
 }
 names(stock) <- stockNames
 
-
+assess_vals <- list()
+for(i in 1:nstock){
+  assess_vals[[i]] <- list(
+    assess_dat=as.data.frame(list(
+      Year=c(rep(999,nyear)),
+      F=c(rep(999,nyear)),
+      comF=c(rep(999,nyear)),
+      recF=c(rep(999,nyear)),
+      R=c(rep(999,nyear)),
+      M=c(rep(999,nyear)),
+      MSEyr=c(rep(999,nyear)))),
+    assess_st_yr=999,
+    NAA_deviations = NA
+  )
+}
+names(assess_vals) <- stockNames
 # Set up a container dataframe for Fleet-level Economic Results
 # These are simulation specific so they are stored in a single dataframe
 source('processes/genEcon_Containers.R')
