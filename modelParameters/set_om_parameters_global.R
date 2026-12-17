@@ -20,8 +20,8 @@ mprocfile<-"mproc.csv"
 # stockExclude <- NULL indludes all stocks.
 # Available stocks: , 'haddockGB', 'codGB', 'pollock', 'yellowtailflounderGB', 'codWGOM', 'haddockGOM'
 
-# stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "haddockGOM")     # Run WGOM cod
- stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "codWGOM")         # Run GOM haddock
+ stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "haddockGOM")     # Run WGOM cod
+# stockExclude <- c("haddockGB" , 'codGOM', 'codGB', 'pollock', 'yellowtailflounderGB', "codWGOM")         # Run GOM haddock
 
 
 #### historic assessment values #### AEW
