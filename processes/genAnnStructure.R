@@ -94,8 +94,8 @@ if(any(str_detect(checkfiles, stockNames))){
   tAnomOut <- MOM6
 }
 
-########### Fix Tanom at 0.75, for testing w/0 temperature effect
-Tanom[]<- 0.75
+########### Fix Tanom for testing w/ varying degrees of temperature effect
+Tanom[]<- 0
 
 
 write.csv(tAnomOut, 'data/data_processed/tAnomOut.csv', row.names = FALSE)
