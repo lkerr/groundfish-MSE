@@ -36,7 +36,7 @@ if(nfleet ==2){
                                                   bias_correct_process = FALSE,
                                                   bias_correct_observation = FALSE,
                                                   fracyr_SSB = 0, 
-                                                  fracyr_indices = 0.5)
+                                                  fracyr_indices = timeI)
   )
                                 
                                 
