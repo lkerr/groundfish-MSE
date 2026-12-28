@@ -3,7 +3,7 @@
 #SBATCH --job-name=collate           # Job name
 #SBATCH --partition=haswell           # Partition/Queue name
 #SBATCH --mail-type=END,FAIL          # Mail events
-#SBATCH --mail-user=john.brothers@maine.edu   # Where to send mail
+#SBATCH --mail-user=alexandra.schneider@maine.edu   # Where to send mail
 #SBATCH --ntasks=1                    # Run a single task
 #SBATCH --cpus-per-task=1             # Run with 1 threads
 #SBATCH --mem=5gb                    # Job memory request
