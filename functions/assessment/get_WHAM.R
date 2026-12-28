@@ -51,7 +51,6 @@ get_WHAM <- function(stock, Tanom,...){
     currentYR <- (fmyear+y-fmyearIdx-1) # Last year of current assessment 
     
     # If ecov specified for the given stock, use only the data through the currentYR of the assessment
-    
     # Prepare wham input (no ecov need to be trimmed to current assessment length)
     wham_dat_file[[1]]$dat$year1 <- fmyearIdx - ncaayear
     styear <- fmyearIdx - ncaayear
@@ -72,6 +71,8 @@ get_WHAM <- function(stock, Tanom,...){
     #number of years in assessment
     N_rows <- length(styear:endyear)
     wham_dat_file[[1]]$dat$n_years <- N_rows
+    
+    wham_dat_file[[1]]$dat$index_month <- timeI * 12 #  * 12 to put it into months
     
     #natural mortality
     wham_dat_file[[1]]$dat$M <- matrix(get_dwindow(natM, styear, endyear), nrow = N_rows, ncol = page)
@@ -121,8 +122,21 @@ get_WHAM <- function(stock, Tanom,...){
     
     wham_dat_file[[1]]$dat$index_sel_end_age<-nage
     
-    wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), get_dwindow(obs_sumIN, styear, endyear), rep(oe_sumIN, N_rows), get_dwindow(obs_paaIN, styear, endyear), rep(oe_paaIN, N_rows)) #year, value, CV, by-age, sample size
+    ##### Index uncertainty settings and index data matrix
+    # Uncertainty settings
+    if(mproc[m,'IndexOEMis'] == 'TRUE'){
+      IDX_assumed_cv <- oe_sumIN_EM
+      IDX_assumed_Neff <- oe_paaIN_EM
+    }
+    else if(mproc[m,'IndexOEMis'] == 'FALSE'){
+      IDX_assumed_cv <- oe_sumIN
+      IDX_assumed_Neff <- oe_paaIN}
     
+    wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), 
+                                                  get_dwindow(obs_sumIN, styear, endyear), 
+                                                  rep(IDX_assumed_cv, N_rows), 
+                                                  get_dwindow(obs_paaIN, styear, endyear), 
+                                                  rep(IDX_assumed_Neff, N_rows)) #year, value, CV, by-age, sample size    
     # testing
     #wham_dat_file[[1]]$dat$IAA_mats[[1]] <- cbind(seq(styear,endyear), get_dwindow(obs_sumIN, styear, endyear), rep(oe_sumIN, N_rows), get_dwindow(obs_paaIN, styear, endyear), rep(80, N_rows)) #year, value, CV, by-age, sample size
     

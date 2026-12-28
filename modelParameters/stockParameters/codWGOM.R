@@ -167,6 +167,11 @@ oe_sumIN_typ <- 'lognorm'
 oe_paaIN <- 100 #50 #200 #100  #15 or 60 across surveys?
 oe_paaIN_typ <- 'multinomial'
 
+### observation levels for the EM, used in get_WHAM if mproc IndexOEMis == TRUE, if FALSE oe_sumIN and oe_paaIN are used
+oe_sumIN_EM <- 0.25
+oe_paaIN_EM <- 150
+
+
 oe_effort <- 0.01
 oe_effort_typ <- 'lognorm'
 

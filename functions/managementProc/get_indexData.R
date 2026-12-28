@@ -2,8 +2,17 @@
 get_indexData <- function(stock){
   
   within(stock, {
-    
-    
+
+    if( y >= fmyearIdx ){
+      if(mproc[m,'SurveyMiss'] == 'noise'){
+        timeI_Temp <- rnorm(1, timeI, sd = (0.083/2)) # 0.83 = 1 month proportionally (1/12)
+      }else if(mproc[m,'SurveyMiss'] == 'pos_trend'){
+        timeI_Temp <- timeI + (0.00277 * (y-fmyearIdx))
+      }else if(mproc[m,'SurveyMiss'] == 'neg_trend'){
+        timeI_Temp <- timeI - (0.00277 * (y-fmyearIdx))
+      }else if(mproc[m,'SurveyMiss'] == FALSE){
+        timeI_Temp <- timeI
+      }}else{timeI_Temp <- timeI} # if management period hasnt started yet use TimeI
     
     if(nfleet == 2){
       sumcomCW[y] <- comCN[y,] %*% waa[y,]  # dot product
@@ -24,7 +33,7 @@ get_indexData <- function(stock){
                                  N=J1N[y,], 
                                  slxC[y,],
                                  slxR[y,], 
-                                 slxI=selI, timeI=timeI, qI=qI, 
+                                 slxI=selI, timeI=timeI_Temp, qI=qI, 
                                  DecCatch=DecCatch, Tanom=Tanom[y],y=y)
       
     }else{
@@ -35,7 +44,7 @@ get_indexData <- function(stock){
       
       # calculate the predicted survey index in year y 
       IN[y,] <- get_survey(F_full=F_full[y], M=natM[y], N=J1N[y,], slxC[y,], 
-                           slxI=selI, timeI=timeI, qI=qI, 
+                           slxI=selI, timeI=timeI_Temp, qI=qI, 
                            DecCatch=DecCatch, Tanom=Tanom[y],y=y)
     }
     
