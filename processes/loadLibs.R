@@ -18,7 +18,7 @@
     if (length(new.pkg)){
       print(paste("********** New packages needed:", new.pkg))
       for(p in new.pkg){
-        print("********* installing", p)
+        print(paste("********* installing", p))
         if(p == "wham"){p <- "timjmiller/wham"}
         if(p == "ASAPplots"){p <- "cmlegault/ASAPplots"}
         if(p == "pak"){install.packages(p)} else{pak::pkg_install(p)}
