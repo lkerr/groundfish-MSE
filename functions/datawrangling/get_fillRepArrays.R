@@ -30,6 +30,10 @@ get_fillRepArrays <- function(stock){
     omval$CatchProjOM[r,m,] <- CatchProjOM
     omval$FTrueTarget[r,m,] <- FTrueTarget
     
+    omval$F_projected[r,m,] <- F_projected
+    omval$ABC[r,m,] <- ABC
+    omval$OFL[r,m,] <- OFL
+    
     omval$ACL[r,m,] <- ACL #AEW
     omval$comACL[r,m,] <- comACL #AEW
     omval$recACL[r,m,] <- recACL #AEW

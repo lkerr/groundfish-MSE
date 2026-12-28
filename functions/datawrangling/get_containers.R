@@ -86,6 +86,10 @@ get_containers <- function(stockPar){
     recF_full = yx0,
     recF_fullAdvice = yx0,
     FTrueTarget = yx0,
+    F_projected = yx0,
+    
+    ABC = yx0,
+    OFL = yx0,
     
     ACL = yx0,
     recACL = yx0,
@@ -239,6 +243,10 @@ get_containers <- function(stockPar){
       recF_full = save_vector_ann,
       recF_fullAdvice = save_vector_ann,
       FTrueTarget = save_vector_ann,
+      
+      F_projected = save_vector_ann,
+      ABC = save_vector_ann,
+      OFL = save_vector_ann,
       
       ACL = save_vector_ann,
       comACL = save_vector_ann,
@@ -411,6 +419,8 @@ get_containers <- function(stockPar){
     store_NAAdevs= vector(mode='list', length = nrep)
     
     store_Convergence = vector(mode='list', length=nrep)
+    store_BadParamFlag = vector(mode='list', length=nrep)
+    
     store_MohnsRho_SSB = vector(mode='list', length=nrep)
     store_MohnsRho_F = vector(mode='list', length=nrep)
     store_MohnsRho_comF = vector(mode='list', length=nrep)
@@ -455,6 +465,7 @@ get_containers <- function(stockPar){
       store_NAAdevs[[irep]] <- vector(mode='list', length = nyear)
       
       store_Convergence[[irep]] <- rep(NA, nyear) # Single time series, will only populate years where assessment run
+      store_BadParamFlag[[irep]] <- rep(NA, nyear)
       store_MohnsRho_SSB[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
       
       store_MohnsRho_F[[irep]] <- rep(NA, nyear) # Single time series since a single value in each year
@@ -501,6 +512,7 @@ get_containers <- function(stockPar){
       NAAdevs = store_NAAdevs,
       
       checkConvergence = store_Convergence,
+      checkBadParams = store_BadParamFlag,
       MohnsRho_SSB = store_MohnsRho_SSB,
       
       MohnsRho_F = store_MohnsRho_F,

@@ -295,6 +295,7 @@ get_WHAM <- function(stock, Tanom,...){
     wham_storage$MSY[[r]][[y]] <- exp(whamEst$rep$log_Y_FXSPR_static)[1]
     wham_storage$SelAA[[r]][[y]] <- whamEst$rep$selAA
     wham_storage$checkConvergence[[r]][[y]] <- whamConverge
+    wham_storage$checkBadParams[[r]][[y]] <- badpar
     wham_storage$MohnsRho_SSB[[r]][[y]] <- MohnsRho$SSB
     wham_storage$MohnsRho_F[[r]][[y]] <- MohnsRho$Fbar
     wham_storage$MohnsRho_N[[r]][[y]] <- MohnsRho$naa[1,,]

@@ -177,6 +177,10 @@ get_advice <- function(stock){
       tempStock$FTrueTarget[y] <- gnF$FTrue
       #tempStock$wham_storage$catchproj[[r]][[y]] <- gnF$catchproj
       
+      tempStock$F_projected[(y-1) + seq_along(gnF$f_proj)] <- gnF$f_proj
+      tempStock$ABC[(y-1) + seq_along(gnF$abc_proj)] <- gnF$abc_proj
+      tempStock$OFL[(y-1) + seq_along(gnF$ofl_proj)] <- gnF$ofl_proj
+      
       tempStock$hcr[[r]][[y]] <- gnF$RiskPolicy %>% 
         mutate(rep = r, year_i = y, .before=everything())
 
