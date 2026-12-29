@@ -47,6 +47,8 @@ data/data_raw/recruitment/2017_POK_UNIT_MOD_BaseASAPOutput.rep
 *.exe
 assessment/ASAP/*
 !*ASAP3Tags.DAT
+!assessment/ASAP/*.dat
+!assessment/ASAP/*.DAT
 admb2r.log
 admodel.cov
 admodel.dep
