@@ -21,7 +21,7 @@ get_WHAM <- function(stock, Tanom,...){
     
       
       if(nfleet ==2){
-        wham_dat_file<-read_asap3_dat(paste('assessment/ASAP/', stock$stockName,"_2Fleet" ,".dat", sep = ''))
+        wham_dat_file<-read_asap3_dat(paste('assessment/ASAP/', stock$stockName,"_2Fleet" ,".DAT", sep = ''))
       }else{
         wham_dat_file <-read_asap3_dat(paste('assessment/ASAP/', stock$stockName, ".dat", sep = ''))
       }
