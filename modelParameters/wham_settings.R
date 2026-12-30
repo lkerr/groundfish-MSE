@@ -22,8 +22,8 @@ if(nfleet ==2){
                                                    initial_pars=list(stock$codWGOM$selC,
                                                                      stock$codWGOM$selR,
                                                                      stock$codWGOM$selI),
-                                                   fix_pars=list(which(stock$codWGOM$selC == 1),
-                                                                 which(stock$codWGOM$selR == 1),
+                                                   fix_pars=list(c(1:9), #which(stock$codWGOM$selC == 1),
+                                                                 c(1:9), #which(stock$codWGOM$selR == 1),
                                                                  #which(stock$codWGOM$selI == 1)
                                                                  c(1:9)
                                                    )),
